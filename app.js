@@ -26,3 +26,47 @@ const pages = {
     </section>
     `,
 };
+
+function setActiveLink(path) {
+    document.querySelectorAll("a[data-link]").forEach((a) => {
+        const isActive = a.getAttribute("href") === path;
+        a.classList.toggle("active", isActive);
+    });
+}
+
+function render() {
+    const path = window.location.pathname;
+    const page = pages[path] ?? (() => `
+    <section class="card">
+    <h2>Erro 404</h2>
+    <p>Rota não encontrada:<code>${path} </code></p>
+    <p><a href="/" data-link>Voltar ao Início</a></p>
+    </section>
+    `);
+
+    app.innerHTML = page();
+    setActiveLink(path);
+}
+
+function navigateTo(url) {
+    history.pushState(null, "", url);
+    render();
+}
+
+//intercepta cliques nos links do menu
+document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-link]");
+
+    if (!a)
+        return;
+
+    e.preventDefault();
+
+    navigateTo(a.getAttribute("href"));
+});
+
+// Voltar ou Avançar do navegador
+window.addEventListener("popstate", render);
+
+//primeira renderização
+render();
